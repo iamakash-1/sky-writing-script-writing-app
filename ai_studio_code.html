@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenplay Writer</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            
+            --font-family-base: 'Courier Prime', 'Courier New', Courier, monospace;
+            --font-size-base: 12pt;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-24: 24px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card-border: rgba(119, 124, 124, 0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+
+        /* Focus Styles */
+        :focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-24);
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .save-status {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            margin-top: 60px;
+            height: calc(100vh - 60px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: var(--space-16);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .scene-list {
+            padding: var(--space-8);
+        }
+
+        .scene-item {
+            padding: var(--space-12);
+            margin-bottom: var(--space-8);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid var(--color-card-border);
+        }
+
+        .scene-item:hover {
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+        }
+
+        .scene-heading {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .scene-meta {
+            font-size: 10px;
+            color: var(--color-text-secondary);
+        }
+
+        /* Editor Container */
+        .editor-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-24);
+            display: flex;
+            justify-content: center;
+        }
+
+        .editor-wrapper {
+            width: 100%;
+            max-width: 8.5in;
+            background: white;
+            min-height: 11in;
+            padding: 1in 1in 1in 1.5in;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .editor-wrapper {
+                background: #1a1a1a;
+            }
+        }
+
+        .page-number {
+            position: absolute;
+            top: 0.5in;
+            right: 1in;
+            font-size: 12pt;
+            color: var(--color-text-secondary);
+        }
+
+        .script-content {
+            outline: none;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            min-height: 500px;
+        }
+
+        .script-line {
+            margin-bottom: 12pt;
+            position: relative;
+        }
+
+        .scene-heading-line {
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-top: 24pt;
+        }
+
+        .action-line {
+            margin-left: 0;
+        }
+
+        .character-line {
+            margin-left: 3.7in;
+            text-transform: uppercase;
+        }
+
+        .dialogue-line {
+            margin-left: 2.5in;
+            width: 3.5in;
+        }
+
+        .parenthetical-line {
+            margin-left: 3.1in;
+            width: 2.5in;
+        }
+
+        .transition-line {
+            margin-left: 5.5in;
+            text-transform: uppercase;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            position: fixed;
+            bottom: var(--space-24);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-12);
+            display: flex;
+            gap: var(--space-8);
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+        }
+
+        .toolbar-btn {
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+            color: var(--color-text);
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+            border-color: var(--color-border);
+        }
+
+        .toolbar-btn.active {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 32px;
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--space-24);
+            gap: var(--space-24);
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            z-index: 40;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: var(--space-16);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-8);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            background: var(--color-background);
+            color: var(--color-text);
+            font-size: 13px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: var(--space-12);
+            justify-content: flex-end;
+            margin-top: var(--space-24);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 60px;
+                left: 0;
+                bottom: 0;
+                z-index: 90;
+            }
+
+            .editor-wrapper {
+                padding: 0.5in;
+            }
+
+            .toolbar {
+                bottom: 40px;
+            }
+        }
+
+        .editable-title {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+            padding: 4px 8px;
+            border-radius: 4px;
+            outline: none;
+            min-width: 200px;
+        }
+
+        .editable-title:hover {
+            background: rgba(var(--color-teal-500-rgb), 0.05);
+        }
+
+        .editable-title:focus {
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="header-left">
+            <div class="app-title">Sky Writing</div>
+            <button class="btn" onclick="toggleSidebar()" aria-controls="sidebar" aria-expanded="false" id="toggleSidebarBtn">☰ Scenes</button>
+            <input type="text" class="editable-title" id="scriptTitle" value="Untitled Script" aria-label="Script Title" />
+            <div class="save-status" id="saveStatus" role="status">Saved</div>
+        </div>
+        <div class="header-right">
+            <button class="btn" onclick="showTitlePageModal()">Title Page</button>
+            <button class="btn" onclick="exportToPDF()">Export PDF</button>
+            <button class="btn" onclick="exportToFountain()">Export Fountain</button>
+            <button class="btn" onclick="importFountain()">Import</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Scene Navigator">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Scene Navigator</div>
+                <button class="btn" onclick="toggleSidebar()" style="padding: 4px 8px; font-size: 11px;">×</button>
+            </div>
+            <div class="scene-list" id="sceneList">
+                <div style="padding: var(--space-16); text-align: center; color: var(--color-text-secondary); font-size: 12px;">
+                    Start writing to see scenes here
+                </div>
+            </div>
+        </aside>
+
+        <!-- Editor -->
+        <main class="editor-container" role="main">
+            <div class="editor-wrapper">
+                <div class="page-number" id="pageNumber">1.</div>
+                <div class="script-content" id="scriptContent" contenteditable="true" aria-label="Screenplay Content"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar" role="toolbar" aria-label="Formatting Toolbar">
+        <button class="toolbar-btn" onclick="setElementType('scene', event)" title="Scene Heading">SCENE</button>
+        <button class="toolbar-btn" onclick="setElementType('action', event)" title="Action">ACTION</button>
+        <button class="toolbar-btn" onclick="setElementType('character', event)" title="Character">CHAR</button>
+        <button class="toolbar-btn" onclick="setElementType('dialogue', event)" title="Dialogue">DIAL</button>
+        <button class="toolbar-btn" onclick="setElementType('parenthetical', event)" title="Parenthetical">()</button>
+        <button class="toolbar-btn" onclick="setElementType('transition', event)" title="Transition">TRANS</button>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" role="status">
+        <span id="pageCount">Page 1 of 1</span>
+        <span>•</span>
+        <span id="wordCount">0 words</span>
+        <span>•</span>
+        <span id="sceneCount">0 scenes</span>
+    </div>
+
+    <!-- Title Page Modal -->
+    <div class="modal" id="titlePageModal" role="dialog" aria-modal="true" aria-labelledby="modalHeader" aria-describedby="modalDescription">
+        <div class="modal-content">
+            <h2 class="modal-header" id="modalHeader">Title Page Information</h2>
+            <div id="modalDescription" class="visually-hidden">A dialog to enter the title page information for the screenplay.</div>
+            <div class="form-group">
+                <label class="form-label" for="titleInput">Title</label>
+                <input type="text" class="form-input" id="titleInput" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="authorInput">Written by</label>
+                <input type="text" class="form-input" id="authorInput" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="basedOnInput">Based on (optional)</label>
+                <input type="text" class="form-input" id="basedOnInput" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="contactInput">Contact Information (optional)</label>
+                <input type="text" class="form-input" id="contactInput" />
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeTitlePageModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTitlePage()">Save</button>
+            </div>
+        </div>
+    </div>
+
+
+    <input type="file" id="fileInput" accept=".fountain,.txt" style="display: none;" onchange="handleFileImport(event)" />
+
+    <script>
+        let currentElementType = 'action';
+        let saveTimeout;
+        const characters = new Set();
+        const locations = new Set();
+        let titlePageData = {};
+        
+        const scriptContent = document.getElementById('scriptContent');
+        const saveStatus = document.getElementById('saveStatus');
+        const scriptTitle = document.getElementById('scriptTitle');
+        const sidebar = document.getElementById('sidebar');
+        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+
+        const init = () => {
+            loadFromStorage();
+            setupEventListeners();
+            updateStats();
+            updateSceneNavigator();
+        };
+
+        const setupEventListeners = () => {
+            scriptContent.addEventListener('input', handleInput);
+            scriptContent.addEventListener('keydown', handleKeyDown);
+            scriptTitle.addEventListener('input', () => {
+                autoSave();
+            });
+        };
+
+        const handleInput = () => {
+            autoSave();
+            updateStats();
+            updateSceneNavigator();
+        };
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                cycleElementType();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                insertNewLine();
+            }
+        };
+
+        const insertNewLine = () => {
+            const selection = window.getSelection();
+            const range = selection.getRangeAt(0);
+            
+            const div = document.createElement('div');
+            div.className = 'script-line ' + getElementClass(currentElementType);
+            div.textContent = '\u200B'; // Zero-width space
+            
+            range.deleteContents();
+            range.insertNode(div);
+            
+            const newRange = document.createRange();
+            newRange.setStart(div, 0);
+            newRange.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(newRange);
+            
+            detectElementType(div);
+        };
+
+        const getElementClass = (type) => {
+            const classes = {
+                'scene': 'scene-heading-line',
+                'action': 'action-line',
+                'character': 'character-line',
+                'dialogue': 'dialogue-line',
+                'parenthetical': 'parenthetical-line',
+                'transition': 'transition-line'
+            };
+            return classes[type] || 'action-line';
+        };
+
+        const setElementType = (type, event) => {
+            currentElementType = type;
+            const buttons = document.querySelectorAll('.toolbar-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if (event.target) {
+                event.target.classList.add('active');
+            }
+        };
+
+        const cycleElementType = () => {
+            const types = ['action', 'scene', 'character', 'dialogue', 'parenthetical', 'transition'];
+            const currentIndex = types.indexOf(currentElementType);
+            currentElementType = types[(currentIndex + 1) % types.length];
+        };
+
+        const detectElementType = (element) => {
+            const text = element.textContent.trim().toUpperCase();
+            
+            if (text.startsWith('INT.') || text.startsWith('EXT.') || text.startsWith('INT/EXT')) {
+                element.className = 'script-line scene-heading-line';
+                currentElementType = 'scene';
+                const location = text.replace(/^(INT\.|EXT\.|INT\/EXT)/, '').trim().split('-')[0].trim();
+                if (location) locations.add(location);
+            } else if (text === text.toUpperCase() && text.length > 0 && text.length < 40 && !text.includes('.')) {
+                const prevElement = element.previousElementSibling;
+                if (prevElement && prevElement.classList.contains('action-line')) {
+                    element.className = 'script-line character-line';
+                    currentElementType = 'character';
+                    characters.add(text);
+                }
+            } else if (text.startsWith('(') && text.endsWith(')')) {
+                element.className = 'script-line parenthetical-line';
+                currentElementType = 'parenthetical';
+            } else if (text.endsWith('TO:')) {
+                element.className = 'script-line transition-line';
+                currentElementType = 'transition';
+            }
+        };
+
+        const updateStats = () => {
+            const text = scriptContent.innerText;
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            const lines = scriptContent.querySelectorAll('.script-line').length;
+            const pages = Math.max(1, Math.ceil(lines / 55));
+            const scenes = scriptContent.querySelectorAll('.scene-heading-line').length;
+            
+            document.getElementById('wordCount').textContent = `${words} words`;
+            document.getElementById('pageCount').textContent = `Page ${pages} of ${pages}`;
+            document.getElementById('sceneCount').textContent = `${scenes} scenes`;
+            document.getElementById('pageNumber').textContent = `${pages}.`;
+        };
+
+        const updateSceneNavigator = () => {
+            const sceneList = document.getElementById('sceneList');
+            const scenes = scriptContent.querySelectorAll('.scene-heading-line');
+            
+            if (scenes.length === 0) {
+                sceneList.innerHTML = '<div style="padding: var(--space-16); text-align: center; color: var(--color-text-secondary); font-size: 12px;">Start writing to see scenes here</div>';
+                return;
+            }
+            
+            sceneList.innerHTML = '';
+            scenes.forEach((scene, index) => {
+                const sceneItem = document.createElement('div');
+                sceneItem.className = 'scene-item';
+                
+                const heading = document.createElement('div');
+                heading.className = 'scene-heading';
+                heading.textContent = scene.textContent.trim();
+                
+                const meta = document.createElement('div');
+                meta.className = 'scene-meta';
+                const sceneNumber = index + 1;
+                const approxPage = Math.ceil(sceneNumber * 2); // Simple approximation
+                meta.textContent = `Scene ${sceneNumber} • ~Page ${approxPage}`;
+                
+                sceneItem.appendChild(heading);
+                sceneItem.appendChild(meta);
+                sceneItem.onclick = () => {
+                    scene.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                };
+                
+                sceneList.appendChild(sceneItem);
+            });
+        };
+
+        const toggleSidebar = () => {
+            const isCollapsed = sidebar.classList.toggle('collapsed');
+            toggleSidebarBtn.setAttribute('aria-expanded', !isCollapsed);
+        };
+
+        const autoSave = () => {
+            saveStatus.textContent = 'Saving...';
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveToStorage();
+                saveStatus.textContent = 'Saved';
+                setTimeout(() => {
+                    saveStatus.style.opacity = '0.7';
+                }, 1000);
+            }, 1500);
+        };
+
+        const saveToStorage = () => {
+            const data = {
+                title: scriptTitle.value,
+                content: scriptContent.innerHTML,
+                titlePage: titlePageData,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('screenplay-autosave', JSON.stringify(data));
+        };
+
+        const loadFromStorage = () => {
+            const saved = localStorage.getItem('screenplay-autosave');
+            if (saved) {
+                const data = JSON.parse(saved);
+                scriptTitle.value = data.title || 'Untitled Script';
+                scriptContent.innerHTML = data.content || '';
+                titlePageData = data.titlePage || {};
+            }
+        };
+
+        const showTitlePageModal = () => {
+            document.getElementById('titleInput').value = titlePageData.title || scriptTitle.value;
+            document.getElementById('authorInput').value = titlePageData.author || '';
+            document.getElementById('basedOnInput').value = titlePageData.basedOn || '';
+            document.getElementById('contactInput').value = titlePageData.contact || '';
+            document.getElementById('titlePageModal').classList.add('active');
+            document.getElementById('titleInput').focus();
+        };
+
+        const closeTitlePageModal = () => {
+            document.getElementById('titlePageModal').classList.remove('active');
+        };
+
+        const saveTitlePage = () => {
+            titlePageData = {
+                title: document.getElementById('titleInput').value,
+                author: document.getElementById('authorInput').value,
+                basedOn: document.getElementById('basedOnInput').value,
+                contact: document.getElementById('contactInput').value
+            };
+            scriptTitle.value = titlePageData.title || 'Untitled Script';
+            autoSave();
+            closeTitlePageModal();
+        };
+
+        const exportToPDF = () => {
+            alert('PDF export functionality requires a backend service. For now, use Print to PDF (Ctrl/Cmd + P) from your browser.');
+            window.print();
+        };
+
+        const exportToFountain = () => {
+            let fountain = '';
+            
+            if (titlePageData.title) fountain += `Title: ${titlePageData.title}\n`;
+            if (titlePageData.author) fountain += `Author: ${titlePageData.author}\n`;
+            if (titlePageData.basedOn) fountain += `Source: ${titlePageData.basedOn}\n`;
+            if (titlePageData.contact) fountain += `Contact: ${titlePageData.contact}\n`;
+            fountain += '\n';
+            
+            const lines = scriptContent.querySelectorAll('.script-line');
+            lines.forEach(line => {
+                const text = line.textContent.trim();
+                if (!text || text === '\u200B') return;
+                
+                if (line.classList.contains('scene-heading-line')) {
+                    fountain += text.toUpperCase() + '\n\n';
+                } else if (line.classList.contains('character-line')) {
+                    fountain += text.toUpperCase() + '\n';
+                } else if (line.classList.contains('dialogue-line')) {
+                    fountain += text + '\n';
+                } else if (line.classList.contains('parenthetical-line')) {
+                    fountain += text + '\n';
+                } else if (line.classList.contains('transition-line')) {
+                    fountain += '> ' + text + '\n\n';
+                } else {
+                    fountain += text + '\n\n';
+                }
+            });
+            
+            const blob = new Blob([fountain], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${scriptTitle.value || 'script'}.fountain`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        const importFountain = () => {
+            document.getElementById('fileInput').click();
+        };
+
+        const handleFileImport = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result;
+                parseFountain(content);
+            };
+            reader.readAsText(file);
+        };
+
+        const parseFountain = (text) => {
+            scriptContent.innerHTML = '';
+            const lines = text.split('\n');
+            let inTitlePage = true;
+            
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                
+                if (inTitlePage && trimmed.includes(':')) {
+                    const [key, ...valueParts] = trimmed.split(':');
+                    const value = valueParts.join(':').trim();
+                    if (key.toLowerCase() === 'title') titlePageData.title = value;
+                    if (key.toLowerCase() === 'author') titlePageData.author = value;
+                    return;
+                }
+                
+                if (trimmed === '') {
+                    inTitlePage = false;
+                    return;
+                }
+                
+                inTitlePage = false;
+                
+                const div = document.createElement('div');
+                div.className = 'script-line';
+                
+                if (trimmed.match(/^(INT\.|EXT\.|INT\/EXT)/i)) {
+                    div.className += ' scene-heading-line';
+                    div.textContent = trimmed.toUpperCase();
+                } else if (trimmed.startsWith('>')) {
+                    div.className += ' transition-line';
+                    div.textContent = trimmed.substring(1).trim();
+                } else if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
+                    div.className += ' parenthetical-line';
+                    div.textContent = trimmed;
+                } else if (trimmed === trimmed.toUpperCase() && trimmed.length < 40) {
+                    div.className += ' character-line';
+                    div.textContent = trimmed;
+                } else {
+                    div.className += ' action-line';
+                    div.textContent = trimmed;
+                }
+                
+                if (trimmed) {
+                    scriptContent.appendChild(div);
+                }
+            });
+            
+            if (titlePageData.title) {
+                scriptTitle.value = titlePageData.title;
+            }
+            
+            autoSave();
+            updateStats();
+            updateSceneNavigator();
+        };
+
+        init();
+    </script>
+</body>
+</html>
